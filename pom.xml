@@ -36,8 +36,10 @@
   </scm>
 
   <properties>
-    <maven.compiler.target>1.8</maven.compiler.target>
-    <maven.compiler.source>1.8</maven.compiler.source>
+    <!-- 成果物は Java 8 で動作する(5 系の利用者が JDK 8 でビルドするため)。
+         ビルド自体には JDK 11 以上が必要(依存する SpotBugs 4.9 以降が Java 11 形式のため)。
+         release を使うことで、JDK 11 以上でコンパイルしても Java 8 に無い API は使えない。 -->
+    <maven.compiler.release>8</maven.compiler.release>
     <spotBugsVersion>4.9.8</spotBugsVersion>
     <surefire.plugin.version>2.22.2</surefire.plugin.version>
     <junit.argLine>-Dfile.encoding=utf-8 -Djdk.attach.allowAttachSelf</junit.argLine>
@@ -163,6 +165,27 @@
 
   <build>
     <plugins>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-enforcer-plugin</artifactId>
+        <version>3.5.0</version>
+        <executions>
+          <execution>
+            <id>enforce-build-jdk</id>
+            <goals>
+              <goal>enforce</goal>
+            </goals>
+            <configuration>
+              <rules>
+                <requireJavaVersion>
+                  <version>[11,)</version>
+                  <message>ビルドには JDK 11 以上が必要です(依存する SpotBugs 4.9 以降が Java 11 形式のため)。成果物は Java 8 で動作します。</message>
+                </requireJavaVersion>
+              </rules>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
       <plugin>
         <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-compiler-plugin</artifactId>
